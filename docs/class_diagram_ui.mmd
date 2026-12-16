@@ -1,0 +1,80 @@
+classDiagram
+direction TB
+
+class App {
+  +PerpustakaanService service
+  +Pengguna pengguna
+  +tampilkan_login()
+  +masuk(pengguna)
+}
+class LoginView {
+  -_masuk()
+}
+class MainView {
+  +buka(halaman)
+  -_ganti_mode()
+}
+class BaseView {
+  <<abstract>>
+  +app
+  +service
+  +pengguna
+  +bangun()*
+  +muat_ulang()
+}
+class DashboardView {
+  +bangun()
+  +muat_ulang()
+}
+class BukuView {
+  +bangun()
+  +muat_ulang()
+  -_simpan()
+  -_hapus()
+}
+class TransaksiView {
+  +bangun()
+  +muat_ulang()
+  -_pinjam()
+  -_kembalikan()
+}
+class RiwayatView {
+  +bangun()
+  +muat_ulang()
+}
+class QRISDialog {
+  -PembayaranQRIS _bayar
+  -_scan_kamera()
+  -_scan_gambar()
+  -_simulasi()
+  -_periksa(payload)
+}
+class KubuWidget {
+  +tampilkan(maskot)
+}
+class KartuStatistik {
+  +set(nilai)
+}
+class PerpustakaanService
+class Maskot
+class PembayaranQRIS
+class Pengguna
+
+App *-- LoginView
+App *-- MainView
+App --> PerpustakaanService
+App --> Pengguna : sedang login
+MainView o-- BaseView : halaman aktif
+BaseView <|-- DashboardView
+BaseView <|-- BukuView
+BaseView <|-- TransaksiView
+BaseView <|-- RiwayatView
+BaseView ..> PerpustakaanService : memanggil
+DashboardView *-- KartuStatistik
+DashboardView *-- KubuWidget
+TransaksiView *-- KubuWidget
+LoginView *-- KubuWidget
+TransaksiView ..> QRISDialog : membuka
+QRISDialog *-- KubuWidget
+QRISDialog --> PembayaranQRIS
+KubuWidget ..> Maskot : menggambar

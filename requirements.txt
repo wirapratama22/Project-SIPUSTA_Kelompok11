@@ -1,0 +1,7 @@
+customtkinter>=5.2
+pillow>=10.0
+qrcode[pil]>=7.4
+opencv-python>=4.8
+mysql-connector-python>=8.0   # hanya jika memakai MySQL
+matplotlib>=3.8
+openpyxl>=3.1

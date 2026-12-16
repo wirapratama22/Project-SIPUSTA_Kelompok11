@@ -1,0 +1,163 @@
+classDiagram
+direction TB
+
+class Pengguna {
+  #int _id
+  #str _username
+  #str _nama
+  +hash_password(password)$ str
+  +tampilkan_info() str
+  +menu() list
+  +hak_akses() list
+}
+class Admin {
+  +tampilkan_info() str
+  +menu() list
+  +hak_akses() list
+}
+class Anggota {
+  -int __xp
+  +LEVEL$ list
+  +tambah_xp(jumlah)
+  +level_dari_xp(xp)$ str
+  +level str
+  +tampilkan_info() str
+}
+Pengguna <|-- Admin
+Pengguna <|-- Anggota
+
+class Buku {
+  <<abstract>>
+  +int id
+  +str kode
+  +str judul
+  +str penulis
+  +str kategori
+  -int __stok
+  +stok int
+  +tersedia() bool
+  +kurangi_stok()
+  +tambah_stok()
+  +hitung_denda(hari)* int
+  +tampilkan_info() str
+}
+class BukuFisik {
+  +LAMA_PINJAM = 7
+  +DENDA_PER_HARI = 1000
+  +hitung_denda(hari) int
+}
+class EBook {
+  +LAMA_PINJAM = 3
+  +tersedia() bool
+  +kurangi_stok()
+  +hitung_denda(hari) int
+  +tampilkan_info() str
+}
+Buku <|-- BukuFisik
+Buku <|-- EBook
+
+class Peminjaman {
+  +int id
+  +int id_anggota
+  +Buku buku
+  +date tgl_pinjam
+  +date tgl_jatuh_tempo
+  +date tgl_kembali
+  +hari_terlambat() int
+  +hitung_denda() int
+}
+Peminjaman o-- Buku : buku
+Peminjaman ..> Anggota : id_anggota
+
+class Pembayaran {
+  <<abstract>>
+  #int _id_denda
+  #int _jumlah
+  +METODE str
+  +proses()* str
+}
+class PembayaranTunai {
+  +proses() str
+}
+class PembayaranQRIS {
+  -str _referensi
+  -str _payload
+  -bool __terverifikasi
+  +konfirmasi(payload) bool
+  +proses() str
+}
+Pembayaran <|-- PembayaranTunai
+Pembayaran <|-- PembayaranQRIS
+
+class LayananQRIS {
+  +buat_payload(nominal, ref)$ str
+  +crc16(data)$ str
+  +verifikasi(payload, nominal, ref)$ bool
+  +buat_gambar(payload)$ Image
+  +scan_gambar(path)$ str
+  +scan_kamera()$ str
+}
+PembayaranQRIS ..> LayananQRIS : memakai
+
+class Maskot {
+  <<abstract>>
+  +NAMA = Kubu
+  -str _pesan
+  +gambar(canvas)
+  #_wajah(canvas, x, y)*
+}
+class KubuSenang
+class KubuCemas
+class KubuMarah
+class KubuTidur
+class KubuMelompat
+Maskot <|-- KubuSenang
+Maskot <|-- KubuCemas
+Maskot <|-- KubuMarah
+Maskot <|-- KubuTidur
+Maskot <|-- KubuMelompat
+
+class PerpustakaanService {
+  -Repository _repo
+  +login(username, password) Pengguna
+  +cari_buku(kata_kunci, kategori) list
+  +tambah_buku(...) int
+  +hapus_buku(id)
+  +pinjam(id_anggota, id_buku) Peminjaman
+  +kembalikan(id_pinjam) dict
+  +bayar_denda(id_denda, pembayaran) str
+  +pinjaman_aktif() list
+  +riwayat(limit, id_anggota) list
+  +statistik() dict
+}
+class Repository {
+  #_conn
+  +placeholder str
+  +cari_pengguna(username) dict
+  +daftar_buku(kata_kunci, kategori) list
+  +tambah_buku(buku) int
+  +tambah_peminjaman(...) int
+  +tutup_peminjaman(id, tgl)
+  +tambah_denda(id, jumlah) int
+  +lunasi_denda(...)
+  +statistik() dict
+  #_connect()*
+}
+class MySQLRepository {
+  +placeholder = "%s"
+  #_connect()
+}
+class SQLiteRepository {
+  +placeholder = "?"
+  #_connect()
+  -_seed_bila_kosong()
+}
+Repository <|-- MySQLRepository
+Repository <|-- SQLiteRepository
+
+PerpustakaanService o-- Repository : memakai
+PerpustakaanService ..> Pengguna : membuat via factory
+PerpustakaanService ..> Peminjaman : membuat
+PerpustakaanService ..> Pembayaran : memproses
+Repository ..> Buku : membuat via factory
+Repository ..> Anggota : membuat
